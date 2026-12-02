@@ -31,6 +31,10 @@ function MetricChart({
   const min = Math.min(...values);
   const max = Math.max(...values);
   const spread = max - min || 1;
+  const midpoint = Math.floor(values.length / 2);
+  const before = values.slice(0, midpoint).reduce((sum, value) => sum + value, 0) / midpoint;
+  const after = values.slice(midpoint + 1).reduce((sum, value) => sum + value, 0) / (values.length - midpoint - 1);
+  const change = before === 0 ? 0 : Math.round(((after - before) / before) * 100);
   const points = values
     .map((value, index) => `${(index / (values.length - 1)) * 100},${34 - ((value - min) / spread) * 27}`)
     .join(" ");
@@ -42,7 +46,7 @@ function MetricChart({
           <p className="eyebrow">{title}</p>
           <p className="mt-1 text-2xl font-medium text-bone">{values.at(-1)}<span className="ml-1 text-xs font-normal text-ash-dim">{unit}</span></p>
         </div>
-        <span className="mt-1 h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+        <span className={`text-xs font-medium ${change > 0 ? "text-crimson" : "text-spark"}`}>{change > 0 ? "↑" : "↓"} {Math.abs(change)}%</span>
       </div>
       <div className="relative mt-5 h-24 border-b border-l border-line">
         <div className="absolute inset-x-0 top-1/3 border-t border-dashed border-line" />
@@ -111,6 +115,7 @@ export default async function DeploymentDetailPage({ params }: { params: Promise
               <div className="p-5">
                 <p className="text-sm font-medium text-bone">{deployment.pr?.title ?? "Direct commit deployment"}</p>
                 <p className="mt-2 text-xs text-ash-dim">{deployment.pr ? `Merged by ${deployment.pr.author} · ` : "Commit "}{deployment.commitSha}</p>
+                <a href={`https://${service.repository}`} target="_blank" rel="noreferrer" className="mt-2 inline-block font-mono text-[10px] text-ash-dim underline underline-offset-2 hover:text-spark">{service.repository} ↗</a>
                 <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                   <div className="border border-line bg-char-2 p-3"><p className="eyebrow">Files</p><p className="mt-1 text-lg">{deployment.filesChanged}</p></div>
                   <div className="border border-line bg-char-2 p-3"><p className="eyebrow">Added</p><p className="mt-1 text-lg text-spark">+{deployment.linesAdded}</p></div>
