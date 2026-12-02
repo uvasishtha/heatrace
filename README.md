@@ -39,6 +39,8 @@ GitHub OAuth, GitHub App webhooks, Datadog ingestion, and persistent workspace s
 
 ## Development
 
+No environment variables or API credentials are required to run the simulated demo locally.
+
 ```bash
 npm install
 npm run dev
