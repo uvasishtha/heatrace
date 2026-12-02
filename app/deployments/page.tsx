@@ -192,7 +192,7 @@ export default function DeploymentsPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-ash-dim">
-                        {new Date(deployment.deployedAt).toLocaleString()}
+                        <Link href={`/deployments/${deployment.id}`} className="hover:text-bone">{new Date(deployment.deployedAt).toLocaleString()}</Link>
                       </td>
                       <td className="px-4 py-3 text-ash">
                         {deployment.filesChanged} files · +{deployment.linesAdded}/-{deployment.linesRemoved}
