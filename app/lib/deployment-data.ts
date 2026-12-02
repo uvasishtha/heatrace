@@ -178,21 +178,29 @@ function generateDeployments(): Deployment[] {
   const deployments: Deployment[] = [];
   const now = new Date();
   const serviceNames = services.map((s) => s.id);
+  const demoIncidents: Record<number, { service: string; hoursAgo: number }> = {
+    284: { service: "checkout-api", hoursAgo: 2 },
+    271: { service: "payments-api", hoursAgo: 24 },
+    256: { service: "notification-service", hoursAgo: 48 },
+  };
 
   for (let i = 284; i >= 100; i--) {
-    const serviceId = serviceNames[Math.floor(random() * serviceNames.length)];
+    const incident = demoIncidents[i];
+    const serviceId = incident?.service ?? serviceNames[Math.floor(random() * serviceNames.length)];
     const author = authors[Math.floor(random() * authors.length)];
     const daysAgo = Math.floor(random() * 30);
     const hoursAgo = Math.floor(random() * 24);
-    const deployedAt = new Date(now.getTime() - daysAgo * 86400000 - hoursAgo * 3600000);
+    const deployedAt = incident
+      ? new Date(now.getTime() - incident.hoursAgo * 3600000)
+      : new Date(now.getTime() - daysAgo * 86400000 - hoursAgo * 3600000);
     
     const hasPr = random() > 0.15;
     const prNumber = hasPr ? 1000 + Math.floor(random() * 500) : null;
     
     const statuses: DeploymentStatus[] = ["success", "success", "success", "success", "failed", "rolled-back", "pending"];
-    const status = statuses[Math.floor(random() * statuses.length)];
+    const status = incident ? "success" : statuses[Math.floor(random() * statuses.length)];
     
-    const regressionDetected = status === "success" && random() > 0.85;
+    const regressionDetected = incident !== undefined || (status === "success" && random() > 0.85);
 
     deployments.push({
       id: i,
