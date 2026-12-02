@@ -160,7 +160,7 @@ export default function DeploymentsPage() {
                 <tbody className="divide-y divide-line">
                   {filteredDeployments.map((deployment) => (
                     <tr key={deployment.id} className="hover:bg-char-1 transition-colors">
-                      <td className="px-4 py-3 font-mono text-ash-dim">#{deployment.id}</td>
+                      <td className="px-4 py-3 font-mono"><Link href={`/deployments/${deployment.id}`} className="text-ash-dim underline-offset-2 hover:text-spark hover:underline">#{deployment.id}</Link></td>
                       <td className="px-4 py-3">
                         <Link
                           href={`/services/${deployment.service}`}
