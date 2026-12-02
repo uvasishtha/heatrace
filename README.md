@@ -29,11 +29,13 @@ Instead of viewing code changes and production metrics separately, Heatrace corr
 - GitHub Actions
 - Vercel
 
-## Status
+## Demo
 
-🚧 In progress
+The public demo is available without signing in. It uses generated GitHub deployment metadata and simulated Datadog-like telemetry; no external APIs or credentials are used.
 
-Currently building the frontend MVP with simulated GitHub deployment and Datadog telemetry data. Real API integrations and data ingestion are planned.
+Try the investigation flow: open the overview, choose **Explore an incident**, then compare the deployment metadata with the before/after metric traces. Deployment search and filters, service pages, and the regression queue are also available.
+
+GitHub OAuth, GitHub App webhooks, Datadog ingestion, and persistent workspace settings are planned and are not implemented in this demo.
 
 ## Development
 
