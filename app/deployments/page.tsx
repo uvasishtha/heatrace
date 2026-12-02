@@ -155,6 +155,7 @@ export default function DeploymentsPage() {
                       Status {sortConfig.key === "status" && (sortConfig.direction === "asc" ? "↑" : "↓")}
                     </th>
                     <th className="px-4 py-3 font-medium">Regression</th>
+                    <th className="px-4 py-3 font-medium">Impact</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -211,6 +212,9 @@ export default function DeploymentsPage() {
                         ) : (
                           <span className="text-ash-dim">—</span>
                         )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Link href={`/deployments/${deployment.id}`} className="text-xs text-spark hover:text-bone">Investigate →</Link>
                       </td>
                     </tr>
                   ))}
