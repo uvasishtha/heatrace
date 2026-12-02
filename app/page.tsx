@@ -40,6 +40,11 @@ export default function OverviewPage() {
         <div className="mx-auto max-w-7xl">
           <DashboardHeader />
 
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border border-ember/25 bg-ember/5 px-4 py-3 text-xs text-ash">
+            <span><span className="font-medium text-ember">Public demo</span> · GitHub deployments and Datadog metrics are simulated for this walkthrough.</span>
+            <Link href="/deployments/284" className="font-medium text-bone hover:text-spark">Explore an incident →</Link>
+          </div>
+
           <div className="heat-rule mt-6" />
 
           <div className="mt-8">
