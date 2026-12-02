@@ -99,7 +99,7 @@ export default function SettingsPage() {
                   <div className="p-4 border border-line bg-char-2 rounded">
                     <p className="eyebrow">Error Rate Threshold</p>
                     <div className="mt-2 flex items-center gap-3">
-                      <input type="number" value="100" min="10" max="500" step="10" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
+                      <input type="number" defaultValue="100" min="10" max="500" step="10" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
                       <span className="text-ash-dim">% increase</span>
                     </div>
                     <p className="mt-2 text-xs text-ash-dim">Trigger regression when error rate increases by this percentage</p>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
                   <div className="p-4 border border-line bg-char-2 rounded">
                     <p className="eyebrow">Latency Threshold</p>
                     <div className="mt-2 flex items-center gap-3">
-                      <input type="number" value="50" min="10" max="200" step="10" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
+                      <input type="number" defaultValue="50" min="10" max="200" step="10" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
                       <span className="text-ash-dim">% increase</span>
                     </div>
                     <p className="mt-2 text-xs text-ash-dim">Trigger regression when P95 latency increases by this percentage</p>
@@ -115,7 +115,7 @@ export default function SettingsPage() {
                   <div className="p-4 border border-line bg-char-2 rounded">
                     <p className="eyebrow">HTTP 5xx Threshold</p>
                     <div className="mt-2 flex items-center gap-3">
-                      <input type="number" value="200" min="50" max="500" step="50" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
+                      <input type="number" defaultValue="200" min="50" max="500" step="50" className="w-24 px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember" />
                       <span className="text-ash-dim">% increase</span>
                     </div>
                     <p className="mt-2 text-xs text-ash-dim">Trigger regression when 5xx errors increase by this percentage</p>
@@ -123,9 +123,9 @@ export default function SettingsPage() {
                   <div className="p-4 border border-line bg-char-2 rounded">
                     <p className="eyebrow">Detection Window</p>
                     <div className="mt-2 flex items-center gap-3">
-                      <select className="px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember">
+                      <select defaultValue="15" className="px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember">
                         <option value="5">5 minutes</option>
-                        <option value="15" selected>15 minutes</option>
+                        <option value="15">15 minutes</option>
                         <option value="30">30 minutes</option>
                         <option value="60">1 hour</option>
                       </select>
@@ -218,7 +218,7 @@ export default function SettingsPage() {
                     <p className="font-medium text-bone">Theme</p>
                     <p className="text-xs text-ash-dim mt-1">Choose your preferred color scheme</p>
                   </div>
-                  <select className="px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember w-40">
+                  <select defaultValue="dark" className="px-3 py-2 text-sm border border-line bg-char text-bone focus:outline-none focus:border-ember w-40">
                     <option value="dark">Dark</option>
                     <option value="light">Light</option>
                     <option value="system">System</option>

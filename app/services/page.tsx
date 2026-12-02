@@ -135,7 +135,7 @@ export default function ServicesPage() {
                   </div>
                   <div className="bg-char p-3 rounded">
                     <p className="eyebrow">Regressions</p>
-                    <p className="mt-1 text-2xl font-medium {service.regressionCount > 0 ? 'text-crimson' : 'text-spark'}">{service.regressionCount}</p>
+                    <p className={`mt-1 text-2xl font-medium ${service.regressionCount > 0 ? "text-crimson" : "text-spark"}`}>{service.regressionCount}</p>
                   </div>
                   <div className="bg-char p-3 rounded">
                     <p className="eyebrow">Error Rate</p>
