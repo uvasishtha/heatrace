@@ -18,6 +18,10 @@ export default function SettingsPage() {
             </p>
           </div>
 
+          <div className="mb-6 border border-ember/25 bg-ember/5 px-4 py-3 text-sm text-ash">
+            <span className="font-medium text-ember">Demo mode.</span> Integration controls below are previews; GitHub OAuth, webhooks, Datadog credentials, and persistence are not connected yet.
+          </div>
+
           <div className="space-y-6">
             <section className="border border-line bg-char p-6">
               <h2 className="font-serif text-xl italic text-bone mb-4">GitHub Integration</h2>
