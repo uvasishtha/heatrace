@@ -2,6 +2,7 @@ import Navigation from "@/components/Navigation";
 import DashboardHeader from "@/components/DashboardHeader";
 import StatsRow from "@/components/StatsRow";
 import ServiceHealthHeatmap from "@/components/ServiceHealthHeatmap";
+import UsageHeatmap from "@/components/UsageHeatmap";
 import { recentDeployments, services } from "@/app/lib/deployment-data";
 import Link from "next/link";
 
@@ -154,6 +155,10 @@ export default function OverviewPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div className="mt-6">
+            <UsageHeatmap />
           </div>
         </div>
       </main>
