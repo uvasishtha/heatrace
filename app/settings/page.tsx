@@ -1,11 +1,9 @@
 "use client";
 
-import Navigation from "@/components/Navigation";
 
 export default function SettingsPage() {
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-4xl">
           <div className="mb-8">

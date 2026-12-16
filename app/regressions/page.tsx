@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Navigation from "@/components/Navigation";
 import { regressions, services } from "@/app/lib/deployment-data";
 import { timeAgo } from "@/app/lib/format";
 
@@ -33,7 +32,7 @@ export default async function RegressionsPage({
 
   const byService = services.map((service) => {
     const items = regressions
-      .filter((r) => r.service === service.id && r.status !== "false-positive")
+      .filter((r) => r.service === service.id && r.status !== "false-positive" && r.status !== "resolved")
       .sort((a, b) => Date.parse(b.detectedAt) - Date.parse(a.detectedAt));
 
     const byDeployment = new Map<number, typeof items>();
@@ -48,11 +47,10 @@ export default async function RegressionsPage({
 
   const affected = byService.filter((g) => g.deployments.length > 0);
   const clean = byService.filter((g) => g.deployments.length === 0);
-  const openCount = regressions.filter((r) => r.status !== "false-positive").length;
+  const openCount = regressions.filter((r) => r.status !== "false-positive" && r.status !== "resolved").length;
 
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-5xl">
           <div className="flex items-end justify-between gap-4">

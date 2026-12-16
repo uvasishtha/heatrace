@@ -1,6 +1,5 @@
 "use client";
 
-import Navigation from "@/components/Navigation";
 import { services } from "@/app/lib/deployment-data";
 import Link from "next/link";
 
@@ -30,7 +29,6 @@ function TrendIndicator({ value, trend }: { value: string; trend: "up" | "down" 
 export default function ServicesPage() {
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Navigation from "@/components/Navigation";
 import {
   getDeploymentById,
   getMetricSnapshots,
@@ -66,7 +65,7 @@ export default async function DeploymentDetailPage({ params }: { params: Promise
   const deployment = getDeploymentById(Number(id));
 
   if (!deployment) {
-    return <><Navigation /><main className="min-h-screen p-8"><div className="mx-auto max-w-5xl"><Link href="/deployments" className="text-sm text-ash-dim hover:text-bone">← All deployments</Link><section className="mt-8 border border-line bg-char p-10 text-center"><p className="eyebrow">Not found</p><h1 className="mt-2 font-serif text-3xl italic">Deployment #{id} doesn’t exist</h1><Link href="/deployments" className="mt-5 inline-block text-sm text-spark">Browse deployments →</Link></section></div></main></>;
+    return <><main className="min-h-screen p-8"><div className="mx-auto max-w-5xl"><Link href="/deployments" className="text-sm text-ash-dim hover:text-bone">← All deployments</Link><section className="mt-8 border border-line bg-char p-10 text-center"><p className="eyebrow">Not found</p><h1 className="mt-2 font-serif text-3xl italic">Deployment #{id} doesn’t exist</h1><Link href="/deployments" className="mt-5 inline-block text-sm text-spark">Browse deployments →</Link></section></div></main></>;
   }
 
   const service = getServiceById(deployment.service)!;
@@ -80,7 +79,6 @@ export default async function DeploymentDetailPage({ params }: { params: Promise
 
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-5 sm:p-8">
         <div className="mx-auto max-w-7xl">
           <Link href="/deployments" className="text-sm text-ash-dim hover:text-bone">← All deployments</Link>

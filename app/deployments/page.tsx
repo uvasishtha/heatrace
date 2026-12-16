@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Navigation from "@/components/Navigation";
 import { deployments } from "@/app/lib/deployment-data";
 import Link from "next/link";
 
@@ -72,7 +71,6 @@ export default function DeploymentsPage() {
 
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">

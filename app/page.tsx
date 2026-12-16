@@ -35,7 +35,6 @@ function HealthBadge({ health }: { health: string }) {
 export default function OverviewPage() {
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-7xl">
           <DashboardHeader />

@@ -1,22 +1,17 @@
 import Link from "next/link";
-import Navigation from "@/components/Navigation";
 import { getServiceById, deployments, regressions } from "@/app/lib/deployment-data";
 
 export default async function ServiceDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ day?: string }>;
 }) {
   const { id } = await params;
-  const { day } = await searchParams;
   const service = getServiceById(id);
 
   if (!service) {
     return (
       <>
-        <Navigation />
         <main className="min-h-screen p-8">
           <div className="mx-auto max-w-7xl">
             <Link
@@ -59,7 +54,6 @@ export default async function ServiceDetailPage({
 
   return (
     <>
-      <Navigation />
       <main className="min-h-screen p-8">
         <div className="mx-auto max-w-7xl">
           <Link
@@ -93,12 +87,6 @@ export default async function ServiceDetailPage({
               </a>
             </div>
           </div>
-
-          {day ? (
-            <p className="mt-4 border border-ember/30 bg-ember/10 px-4 py-2 text-sm text-ember">
-              Health snapshot for {day}
-            </p>
-          ) : null}
 
           <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {stats.map((stat) => (
