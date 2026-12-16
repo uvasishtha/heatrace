@@ -1,4 +1,3 @@
-import Navigation from "@/components/Navigation";
 import DashboardHeader from "@/components/DashboardHeader";
 import StatsRow from "@/components/StatsRow";
 import ServiceHealthHeatmap from "@/components/ServiceHealthHeatmap";
