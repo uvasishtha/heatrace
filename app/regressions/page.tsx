@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { regressions, services } from "@/app/lib/deployment-data";
+import { isOpenRegression, regressions, services } from "@/app/lib/deployment-data";
 import { timeAgo } from "@/app/lib/format";
+import { groupRegressionQueue, parseDeploymentQuery } from "@/app/lib/deployment-query";
 
 const DOT_STYLES = {
   critical: "bg-crimson",
@@ -12,7 +13,6 @@ const METRIC_LABELS = {
   "error-rate": "Error rate",
   "p95-latency": "p95 latency",
   "http-5xx": "HTTP 5xx",
-  throughput: "Throughput",
 } as const;
 
 const SEVERITY_STYLES = {
@@ -22,32 +22,26 @@ const SEVERITY_STYLES = {
   critical: "text-crimson",
 } as const;
 
+const STATUS_STYLES = {
+  detected: "border-ember/30 text-ember",
+  investigating: "border-burnt/40 text-burnt",
+  confirmed: "border-crimson/30 text-crimson",
+  resolved: "border-spark/30 text-spark",
+  "false-positive": "border-line text-ash-dim",
+} as const;
+
 export default async function RegressionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ deployment?: string }>;
+  searchParams: Promise<{ deployment?: string | string[] }>;
 }) {
   const { deployment } = await searchParams;
-  const highlighted = deployment ? Number(deployment) : null;
-
-  const byService = services.map((service) => {
-    const items = regressions
-      .filter((r) => r.service === service.id && r.status !== "false-positive" && r.status !== "resolved")
-      .sort((a, b) => Date.parse(b.detectedAt) - Date.parse(a.detectedAt));
-
-    const byDeployment = new Map<number, typeof items>();
-    for (const item of items) {
-      const existing = byDeployment.get(item.deploymentId);
-      if (existing) existing.push(item);
-      else byDeployment.set(item.deploymentId, [item]);
-    }
-
-    return { service, deployments: [...byDeployment.values()] };
-  });
+  const highlighted = parseDeploymentQuery(deployment);
+  const byService = groupRegressionQueue(regressions, services);
 
   const affected = byService.filter((g) => g.deployments.length > 0);
   const clean = byService.filter((g) => g.deployments.length === 0);
-  const openCount = regressions.filter((r) => r.status !== "false-positive" && r.status !== "resolved").length;
+  const openCount = regressions.filter(isOpenRegression).length;
 
   return (
     <>
@@ -61,7 +55,7 @@ export default async function RegressionsPage({
               </h1>
             </div>
             <p className="text-sm text-ash-dim">
-              {openCount} open across {services.length} services
+              {openCount} open signals across {services.length} services
             </p>
           </div>
 
@@ -121,12 +115,15 @@ export default async function RegressionsPage({
                                   {METRIC_LABELS[r.detectedMetric]}
                                 </span>
                                 <span className="font-medium text-crimson">
-                                  ↑ {r.percentageChange}%
+                                  {r.beforeValue} → {r.afterValue} ({r.percentageChange >= 0 ? "+" : ""}{r.percentageChange}%)
                                 </span>
                                 <span
                                   className={`text-[10px] uppercase tracking-wider ${SEVERITY_STYLES[r.severity]}`}
                                 >
                                   {r.severity}
+                                </span>
+                                <span className={`border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${STATUS_STYLES[r.status]}`}>
+                                  {r.status.replaceAll("-", " ")}
                                 </span>
                               </span>
                             ))}
@@ -158,7 +155,7 @@ export default async function RegressionsPage({
                   {service.name}
                 </Link>
                 <span className="ml-auto text-xs text-spark">
-                  No open regression signals
+                  No regression signals
                 </span>
               </section>
             ))}

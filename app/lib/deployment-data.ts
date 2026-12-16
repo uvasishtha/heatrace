@@ -54,7 +54,7 @@ export interface Regression {
   id: number;
   service: string;
   deploymentId: number;
-  detectedMetric: "error-rate" | "p95-latency" | "http-5xx" | "throughput";
+  detectedMetric: "error-rate" | "p95-latency" | "http-5xx";
   beforeValue: number;
   afterValue: number;
   percentageChange: number;
@@ -168,22 +168,37 @@ function generateMetricSnapshots(deployment: Deployment): MetricSnapshot[] {
   });
 }
 
-export function getMetricSnapshots(deploymentId: number): MetricSnapshot[] {
-  const deployment = rawDeployments.find((item) => item.id === deploymentId);
-  return deployment ? generateMetricSnapshots(deployment) : [];
+type MetricKey = "errorRate" | "p95Latency" | "http5xx";
+type DetectedMetric = Regression["detectedMetric"];
+
+export interface MetricComparison {
+  beforeValue: number;
+  afterValue: number;
+  percentageChange: number;
 }
 
-type MetricKey = "errorRate" | "p95Latency" | "http5xx";
+export interface DetectedMetricRegression extends MetricComparison {
+  detectedMetric: DetectedMetric;
+  severity: RegressionSeverity;
+}
+
 const detectionRules: { key: MetricKey; label: Regression["detectedMetric"]; threshold: number }[] = [
   { key: "errorRate", label: "error-rate", threshold: 50 },
   { key: "p95Latency", label: "p95-latency", threshold: 50 },
   { key: "http5xx", label: "http-5xx", threshold: 100 },
 ];
 
-function getMetricChange(snapshots: MetricSnapshot[], key: MetricKey) {
-  const marker = snapshots.findIndex((snapshot) => snapshot.deploymentMarker);
+export function compareMetricSnapshots(
+  snapshots: MetricSnapshot[],
+  key: MetricKey,
+): MetricComparison | null {
+  const markers = snapshots.flatMap((snapshot, index) => snapshot.deploymentMarker ? [index] : []);
+  if (markers.length !== 1) return null;
+  const marker = markers[0];
   const beforeValues = snapshots.slice(0, marker).map((snapshot) => snapshot[key]);
   const afterValues = snapshots.slice(marker + 1).map((snapshot) => snapshot[key]);
+  if (!beforeValues.length || !afterValues.length) return null;
+  if ([...beforeValues, ...afterValues].some((value) => !Number.isFinite(value))) return null;
   const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
   const beforeValue = average(beforeValues);
   const afterValue = average(afterValues);
@@ -191,16 +206,27 @@ function getMetricChange(snapshots: MetricSnapshot[], key: MetricKey) {
   return { beforeValue, afterValue, percentageChange };
 }
 
-function detectedMetrics(deployment: Deployment) {
-  const snapshots = generateMetricSnapshots(deployment);
+export function detectMetricRegressions(snapshots: MetricSnapshot[]): DetectedMetricRegression[] {
   return detectionRules.flatMap((rule) => {
-    const change = getMetricChange(snapshots, rule.key);
-    return change.percentageChange >= rule.threshold ? [{ rule, change }] : [];
+    const comparison = compareMetricSnapshots(snapshots, rule.key);
+    if (!comparison || comparison.percentageChange < rule.threshold) return [];
+    return [{
+      ...comparison,
+      detectedMetric: rule.label,
+      severity: comparison.percentageChange >= 300 ? "critical" : comparison.percentageChange >= 150 ? "high" : "medium",
+    }];
   });
 }
 
+const telemetryByDeploymentId = new Map(
+  rawDeployments.map((deployment) => [deployment.id, generateMetricSnapshots(deployment)]),
+);
+const detectedByDeploymentId = new Map(
+  rawDeployments.map((deployment) => [deployment.id, detectMetricRegressions(telemetryByDeploymentId.get(deployment.id) ?? [])]),
+);
+
 export const deployments: Deployment[] = rawDeployments.map((deployment) => {
-  const detected = detectedMetrics(deployment).length > 0;
+  const detected = (detectedByDeploymentId.get(deployment.id)?.length ?? 0) > 0;
   return { ...deployment, regressionDetected: detected };
 });
 
@@ -208,17 +234,17 @@ const incidentOwners: Record<number, string> = { 284: "Sarah Chen", 271: "Emily 
 const incidentStatuses: Record<number, RegressionStatus> = { 284: "confirmed", 271: "investigating", 256: "resolved" };
 
 export const regressions: Regression[] = deployments.flatMap((deployment) => {
-  const matches = detectedMetrics(deployment);
-  return matches.map(({ rule, change }, index) => ({
+  const matches = detectedByDeploymentId.get(deployment.id) ?? [];
+  return matches.map((match, index) => ({
     id: deployment.id * 10 + index,
     service: deployment.service,
     deploymentId: deployment.id,
-    detectedMetric: rule.label,
-    beforeValue: Number(change.beforeValue.toFixed(2)),
-    afterValue: Number(change.afterValue.toFixed(2)),
-    percentageChange: change.percentageChange,
+    detectedMetric: match.detectedMetric,
+    beforeValue: Number(match.beforeValue.toFixed(2)),
+    afterValue: Number(match.afterValue.toFixed(2)),
+    percentageChange: match.percentageChange,
     detectedAt: new Date(Date.parse(deployment.deployedAt) + 10 * 60000).toISOString(),
-    severity: change.percentageChange >= 300 ? "critical" : change.percentageChange >= 150 ? "high" : "medium",
+    severity: match.severity,
     status: incidentStatuses[deployment.id] ?? "detected",
     assignedTo: incidentOwners[deployment.id],
   }));
@@ -232,7 +258,7 @@ export const services: Service[] = serviceDefinitions.map((definition) => {
   const mean = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
   const errorRate = mean(after.map((snapshot) => snapshot.errorRate));
   const p95Latency = mean(after.map((snapshot) => snapshot.p95Latency));
-  const regressionCount = regressions.filter((regression) => regression.service === definition.id && regression.status !== "false-positive" && regression.status !== "resolved").length;
+  const regressionCount = regressions.filter((regression) => regression.service === definition.id && isOpenRegression(regression)).length;
   const recentHealth = errorRate >= 2 ? "critical" : errorRate >= 0.5 ? "degraded" : "healthy";
 
   return {
@@ -267,7 +293,7 @@ export function healthClass(value: number): string {
   if (value >= 75) return "bg-ember";
   if (value >= 60) return "bg-burnt";
   if (value >= 40) return "bg-crimson";
-  return "bg-char-2";
+  return "bg-crimson";
 }
 export function healthLabel(value: number): string {
   if (value >= 90) return "Healthy";
@@ -279,11 +305,17 @@ export function healthLabel(value: number): string {
 
 export const overviewStats = [
   { id: "total-deployments", label: "Deployments", value: deployments.length.toLocaleString(), change: `${deployments.filter((item) => item.status === "success").length} successful`, trend: "up" as const },
-  { id: "potential-regressions", label: "Open regressions", value: regressions.filter((item) => item.status !== "resolved" && item.status !== "false-positive").length.toString(), change: `${new Set(regressions.filter((item) => item.status !== "resolved" && item.status !== "false-positive").map((item) => item.deploymentId)).size} deployments`, trend: "down" as const },
+  { id: "potential-regressions", label: "Open regressions", value: regressions.filter(isOpenRegression).length.toString(), change: `${new Set(regressions.filter(isOpenRegression).map((item) => item.deploymentId)).size} deployments`, trend: "down" as const },
   { id: "services-monitored", label: "Services monitored", value: services.length.toString(), change: `${services.filter((item) => item.recentHealth === "healthy").length} healthy`, trend: "up" as const },
 ];
 
 export const recentDeployments = deployments.slice(0, 10);
+export function isOpenRegression(regression: Regression): boolean {
+  return regression.status !== "resolved" && regression.status !== "false-positive";
+}
 export function getDeploymentById(id: number): Deployment | undefined { return deployments.find((deployment) => deployment.id === id); }
+export function getMetricSnapshots(deploymentId: number): MetricSnapshot[] {
+  return (telemetryByDeploymentId.get(deploymentId) ?? []).map((snapshot) => ({ ...snapshot }));
+}
 export function getRegressionsByDeployment(deploymentId: number): Regression[] { return regressions.filter((regression) => regression.deploymentId === deploymentId); }
 export function getServiceById(id: string): Service | undefined { return services.find((service) => service.id === id); }
