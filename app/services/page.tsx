@@ -16,16 +16,6 @@ function HealthBadge({ health }: { health: string }) {
   );
 }
 
-function TrendIndicator({ value, trend }: { value: string; trend: "up" | "down" | "stable" }) {
-  const colors = { up: "text-crimson", down: "text-spark", stable: "text-ash-dim" };
-  const icons = { up: "↑", down: "↓", stable: "→" };
-  return (
-    <span className={`${colors[trend]} text-xs font-medium`}>
-      {icons[trend]} {value}
-    </span>
-  );
-}
-
 export default function ServicesPage() {
   return (
     <>
@@ -39,80 +29,6 @@ export default function ServicesPage() {
             <p className="mt-2 text-ash">
               All monitored services with health status, deployment activity, and regression history.
             </p>
-          </div>
-
-          <div className="border border-line bg-char overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line bg-char-2 text-[10px] uppercase tracking-wider text-ash-dim">
-                    <th className="px-4 py-3 font-medium">Service</th>
-                    <th className="px-4 py-3 font-medium">Health</th>
-                    <th className="px-4 py-3 font-medium">Deployments</th>
-                    <th className="px-4 py-3 font-medium">Regressions</th>
-                    <th className="px-4 py-3 font-medium">Error Rate</th>
-                    <th className="px-4 py-3 font-medium">P95 Latency</th>
-                    <th className="px-4 py-3 font-medium">Owner</th>
-                    <th className="px-4 py-3 font-medium">Repository</th>
-                    <th className="px-4 py-3 font-medium">Recent Activity</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {services.map((service) => (
-                    <tr key={service.id} className="hover:bg-char-1 transition-colors">
-                      <td className="px-4 py-4">
-                        <Link
-                          href={`/services/${service.id}`}
-                          className="font-medium text-bone hover:text-spark"
-                        >
-                          {service.name}
-                        </Link>
-                        <p className="text-[10px] text-ash-dim mt-0.5">{service.description}</p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <HealthBadge health={service.recentHealth} />
-                      </td>
-                      <td className="px-4 py-4 text-ash">{service.deploymentCount}</td>
-                      <td className="px-4 py-4">
-                        {service.regressionCount > 0 ? (
-                          <span className="text-crimson font-medium">{service.regressionCount}</span>
-                        ) : (
-                          <span className="text-spark">0</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <span className="text-bone">{service.errorRate.toFixed(1)}%</span>
-                          <TrendIndicator value="2.1%" trend={service.errorRate > 1 ? "up" : "stable"} />
-                        </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <span className="text-bone">{service.p95Latency}ms</span>
-                          <TrendIndicator value="15%" trend={service.p95Latency > 200 ? "up" : "stable"} />
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-ash-dim">{service.owner}</td>
-                      <td className="px-4 py-4">
-                        <a href={`https://${service.repository}`} target="_blank" rel="noopener noreferrer" className="text-ash hover:text-bone underline underline-offset-2 font-mono text-xs">
-                          {service.repository}
-                        </a>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <Link
-                            href={`/services/${service.id}`}
-                            className="px-3 py-1.5 text-xs font-medium uppercase tracking-wider border border-line text-ash hover:text-bone hover:border-ember hover:bg-char-2 transition-colors"
-                          >
-                            View Details
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

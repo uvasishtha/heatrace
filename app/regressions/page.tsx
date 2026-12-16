@@ -158,7 +158,7 @@ export default async function RegressionsPage({
                   {service.name}
                 </Link>
                 <span className="ml-auto text-xs text-spark">
-                  No recent regressions
+                  No open regression signals
                 </span>
               </section>
             ))}

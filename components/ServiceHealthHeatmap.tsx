@@ -16,7 +16,7 @@ export default function ServiceHealthHeatmap() {
         </div>
 
         <p className="max-w-[16rem] text-right text-xs text-ash-dim">
-          Service health scores across the week. Lower scores indicate degradation.
+          Recent deployment outcomes. Lower scores indicate failed releases or regressions.
         </p>
       </div>
 
@@ -40,21 +40,20 @@ export default function ServiceHealthHeatmap() {
             ))}
 
             {serviceHeatmapData.map((service) => (
-              <Fragment key={service.id || service.service}>
+              <Fragment key={service.id}>
                 <Link
-                  href={`/services/${service.id || service.service}`}
+                  href={`/services/${service.id}`}
                   className="flex items-center text-sm text-ash hover:text-bone transition-colors pr-2"
                 >
-                  {service.name || service.service}
+                  {service.name}
                 </Link>
 
-                {(service.health || []).map((health, idx) => (
-                  <Link
-                    key={`${(service.id || service.service)}-${idx}`}
-                    href={`/services/${service.id || service.service}?day=${healthDays[idx]}`}
-                    aria-label={`View ${service.name || service.service} health on ${healthDays[idx]}`}
-                    title={`${service.name || service.service} · ${healthDays[idx]} · ${healthLabel(health)}`}
-                    className={`h-6 w-6 transition-transform hover:scale-125 hover:ring-1 hover:ring-bone/50 ${healthClass(health)}`}
+                  {service.health.map((health, idx) => (
+                  <span
+                    key={`${service.id}-${idx}`}
+                    aria-label={`${service.name} deployments on ${healthDays[idx]}: ${health === null ? "none" : healthLabel(health)}`}
+                    title={`${service.name} · ${healthDays[idx]} · ${health === null ? "No deployments" : healthLabel(health)}`}
+                    className={`h-6 w-6 ${health === null ? "bg-char-2" : healthClass(health)}`}
                   />
                 ))}
               </Fragment>

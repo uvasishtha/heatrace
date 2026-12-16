@@ -42,6 +42,7 @@ export default function DeploymentsPage() {
         if (search) {
           const searchLower = search.toLowerCase();
           if (
+            !d.id.toString().includes(searchLower) &&
             !d.service.toLowerCase().includes(searchLower) &&
             !d.author.toLowerCase().includes(searchLower) &&
             !d.commitSha.toLowerCase().includes(searchLower) &&
