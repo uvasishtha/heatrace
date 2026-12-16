@@ -61,9 +61,12 @@ Use the committed lockfile for repeatable installs. To validate and run a produc
 npm ci
 npm run lint
 npm run typecheck
+npm run test
 npm run build
 npm run start
 ```
+
+The test command uses Node's built-in test runner and TypeScript to check the generated records, telemetry comparison thresholds, overview and service summaries, deployment filters/sorting, and regression queue links. It does not require a browser, database, or additional test package.
 
 The app can be deployed to Vercel with the repository’s default Next.js build settings. No database, API credentials, background worker, or other infrastructure is required. Set the optional `AUTH_*` variables only if GitHub sign-in is wanted.
 
