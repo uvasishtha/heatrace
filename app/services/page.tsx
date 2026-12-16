@@ -1,5 +1,3 @@
-"use client";
-
 import { services } from "@/app/lib/deployment-data";
 import Link from "next/link";
 

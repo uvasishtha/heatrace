@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { Fragment } from "react";
 import { serviceHeatmapData, healthDays, healthClass, healthLabel } from "@/app/lib/deployment-data";
@@ -51,6 +49,7 @@ export default function ServiceHealthHeatmap() {
                   {service.health.map((health, idx) => (
                   <span
                     key={`${service.id}-${idx}`}
+                    role="img"
                     aria-label={`${service.name} deployments on ${healthDays[idx]}: ${health === null ? "none" : healthLabel(health)}`}
                     title={`${service.name} · ${healthDays[idx]} · ${health === null ? "No deployments" : healthLabel(health)}`}
                     className={`h-6 w-6 ${health === null ? "bg-char-2" : healthClass(health)}`}
@@ -63,8 +62,9 @@ export default function ServiceHealthHeatmap() {
       </div>
 
       <div className="mt-5 flex items-center gap-2 text-xs text-ash-dim">
-        <span>Critical</span>
+        <span>No deployments</span>
         <div className="h-3 w-3 bg-char-2" />
+        <span>Critical</span>
         <div className="h-3 w-3 bg-crimson" />
         <div className="h-3 w-3 bg-burnt" />
         <div className="h-3 w-3 bg-ember" />
