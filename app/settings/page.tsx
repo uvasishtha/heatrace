@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 
 export default function SettingsPage() {
   return (
@@ -23,16 +24,14 @@ export default function SettingsPage() {
           <div className="space-y-6">
             <section className="border border-line bg-char p-6">
               <h2 className="font-serif text-xl italic text-bone mb-4">GitHub Integration</h2>
-              <p className="text-ash mb-6">Connect your GitHub organization to automatically track deployments and pull requests.</p>
+              <p className="text-ash mb-6">Sign in with GitHub to verify your identity. Repository syncing requires a GitHub App installation and is planned separately.</p>
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 border border-line bg-char-2 rounded">
                   <div>
-                    <p className="font-medium text-bone">GitHub App Installation</p>
-                    <p className="text-xs text-ash-dim mt-1">Install the Heatrace GitHub App to sync deployments and PRs</p>
+                    <p className="font-medium text-bone">GitHub sign-in</p>
+                    <p className="text-xs text-ash-dim mt-1">Connect your GitHub identity with OAuth</p>
                   </div>
-                  <button className="px-4 py-2 text-sm font-medium bg-ember text-void border border-ember hover:bg-ember/90 transition-colors">
-                    Install App
-                  </button>
+                  <Link href="/login" className="border border-ember bg-ember px-4 py-2 text-sm font-medium text-void transition-colors hover:bg-ember/90">Connect GitHub</Link>
                 </div>
                 <div className="flex items-center justify-between p-4 border border-line bg-char-2 rounded">
                   <div>
