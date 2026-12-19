@@ -13,6 +13,11 @@
   "include": [
     "tests/**/*.test.ts",
     "app/lib/deployment-data.ts",
-    "app/lib/deployment-query.ts"
+    "app/lib/deployment-query.ts",
+    "app/lib/data-provider.ts",
+    "app/lib/usage-csv.ts",
+    "app/lib/usage-filter.ts",
+    "app/lib/password.ts",
+    "app/lib/workspace-selection.ts"
   ]
 }

@@ -1,119 +1,110 @@
 # Heatrace
 
-Heatrace is a deployment intelligence demo for investigating whether a release may have affected production health. It brings deployment metadata, simulated service telemetry, and regression signals into one focused workflow.
+Heatrace is an AI usage analytics app for importing normalized CSV usage events and exploring reported spend, tokens, activity, and provider/model/team breakdowns. It is built for product teams who need a small, auditable view of usage data without connecting a model provider account.
 
-**Live demo:** https://heatrace.vercel.app/
+**Live app:** https://heatrace.vercel.app/ (deployment status may differ from this branch)
 
-## MVP workflow
+## Product workflow
 
-1. Review deployment volume, service health, and recent releases on the overview.
-2. Search, filter, and sort deployments to find a release.
-3. Open an investigation to compare generated error rate, p95 latency, HTTP 5xx, and throughput around its deployment marker.
-4. Review detected metric changes in the regression queue and open the related deployment or service history.
+1. Create an account or sign in with email and password. GitHub sign-in is optional.
+2. Choose a workspace. Each account starts with a private workspace; workspace membership controls access to imports and events.
+3. Import a CSV using the documented columns below, or download the included synthetic example.
+4. Review totals and daily trends, then filter by date, team, provider, or model.
+5. Review import history, including accepted, duplicate, rejected, and synthetic-event counts.
 
-All deployment, service, and regression screens use the same in-process demo dataset. The app does not connect to production repositories or observability providers.
+The included example is generated and clearly labeled synthetic. It contains no customer or provider data. Deployment investigation screens remain available as a separate legacy demo and use simulated deployment/telemetry records.
 
-## Core features
+## CSV format
 
-- Overview of recent releases, service health, deployment volume, and open regressions.
-- Searchable, filterable, sortable deployment list.
-- Deployment investigations with before-and-after error rate, p95 latency, HTTP 5xx, and throughput.
-- Regression queue that links metric changes to the relevant deployment and service.
-- Optional GitHub OAuth sign-in for identity; the public demo works without an account.
+Required columns: `event_id`, `occurred_at`, `provider`, `model`, `user_id`, `input_tokens`, `output_tokens`, and `cost`. Optional columns: `team`, `request_id`, and `heatrace_data_type`.
 
-## Technical stack
+- `occurred_at` must be an ISO 8601 timestamp with an explicit timezone.
+- Token counts must be non-negative whole numbers within PostgreSQL's integer range.
+- `cost` is the reported cost in USD, up to six decimal places. Heatrace does not estimate provider pricing.
+- CSV supports quoted commas, escaped quotes, and multiline fields. Each upload is limited to 5 MB and 10,000 data rows.
+- Re-imported events are deduplicated within a workspace. The identity uses event ID, timestamp, provider, model, user, team, request ID, tokens, and cost.
+- Include `heatrace_data_type` with the value `synthetic` on every row to mark a sample import. The marker is saved with import history and surfaced in analytics.
 
-- Next.js 16 App Router and React 19, with server-rendered pages and focused client-side deployment controls.
-- TypeScript for application and workflow logic.
-- Tailwind CSS 4 for styling.
-- Auth.js GitHub provider for optional OAuth.
-- Node's built-in test runner for deployment analytics and workflow tests.
+Download the sample at [`public/examples/heatrace-synthetic-usage.csv`](public/examples/heatrace-synthetic-usage.csv).
 
 ## Screenshots
 
-### Overview
+The screenshots below show the separate deployment demo, not the AI usage analytics screens. They use simulated records and telemetry.
 
-![Heatrace overview dashboard](public/screenshots/overview.png)
+![Legacy deployment demo overview](public/screenshots/overview.png)
 
-### Deployment list
-
-![Searchable deployment list](public/screenshots/deployment-list.png)
-
-### Deployment investigation
-
-![Deployment investigation with simulated telemetry](public/screenshots/deployment-investigation.png)
-
-### Regression queue
-
-![Regression queue with detected metric changes](public/screenshots/regression-queue.png)
+![Legacy deployment investigation with simulated telemetry](public/screenshots/deployment-investigation.png)
 
 ## Architecture
 
-- **Next.js App Router and React Server Components** render the overview, deployment investigations, service pages, and regression queue.
-- **`app/lib/deployment-data.ts`** defines service metadata, generates a stable set of demo deployment records, creates deterministic telemetry around each deployment, detects metric regressions, and derives dashboard and service summaries from those records.
-- **Client components** handle deployment search, filtering, sorting, and active navigation styles. Most screen data and analytics are generated on the server.
-- **Auth.js GitHub OAuth** is optional and only authenticates a user. It does not install a GitHub App or grant Heatrace repository ingestion access.
-
-The demo uses generated records rather than a database. Timestamps are relative to the time the server process loads the dataset, so the demonstration stays recent without external services. The three featured incidents (deployments 284, 271, and 256) have deliberately elevated telemetry to make the investigation workflow easy to explore. Regression indicators are calculated from those same metric snapshots using simple percentage-change thresholds; they are illustrative signals, not an alerting system.
-
-### Data flow
-
-`app/lib/deployment-data.ts` creates the shared deployment records and deterministic metric snapshots. It derives overview and service summaries and compares each deployment's before-and-after metrics to create regression signals. Server-rendered pages use those shared results for the overview, service history, investigation details, and regression queue; client-side controls only filter and sort the deployment list.
-
 ```mermaid
 flowchart LR
-  D[Simulated deployments] --> T[Generated metric snapshots]
-  T --> R[Regression thresholds]
-  D --> S[Derived service and overview summaries]
-  R --> S
-  D --> I[Deployment investigations]
-  T --> I
-  R --> Q[Regression queue]
-  S --> O[Overview and service pages]
+  B[Browser] --> N[Next.js App Router]
+  N --> A[Auth.js credentials or optional GitHub]
+  N --> W[Workspace membership check]
+  W --> P[CSV validation and normalization]
+  P --> D[Neon Postgres]
+  D --> Q[Workspace-scoped analytics queries]
+  Q --> N
 ```
 
-## Run locally
+- Next.js 16 App Router and React 19 render server-side pages and authenticated API routes.
+- Auth.js uses persistent JWT sessions. Passwords are scrypt-hashed. Optional GitHub OAuth authenticates identity only; it does not install an app or ingest repository data.
+- Drizzle ORM connects to Neon Postgres. Users, workspaces, memberships, import records, login attempts, and normalized usage events are stored in PostgreSQL.
+- Workspace ownership is enforced using the authenticated user's membership on server requests. A workspace-selection cookie is only a preference, not an authorization check.
+- CSV imports are validated before writes. Import history and event inserts are committed atomically; duplicate events are handled by a unique workspace-scoped key.
 
-Requirements: Node.js 20.9 or newer and npm.
+## Metrics and limitations
+
+- **Reported spend** sums the `cost` values in imported rows. Amounts are not recalculated from provider price lists.
+- **Tokens** sum imported input and output token counts.
+- **Active users** counts distinct non-empty `user_id` values in the selected period. It is a data-derived count, not a count of provisioned accounts.
+- Trends group event timestamps by UTC day. The previous-period active-user comparison uses a window of the same length immediately before the selected range.
+- Aggregates depend on the completeness and consistency of uploaded data. Heatrace currently has no direct provider integrations, streaming ingestion, invitations, or alerting.
+- The deployment demo uses generated examples and simple percentage-change signals; it is not connected to repositories or observability providers.
+
+## Local setup
+
+Requirements: Node.js 20.9 or newer, npm, and a Neon Postgres database.
 
 ```bash
 npm ci
+cp .env.example .env.local
+```
+
+Set these required values in `.env.local`:
+
+- `DATABASE_URL`: Neon pooled connection string for application queries.
+- `DATABASE_URL_UNPOOLED`: Neon direct connection string used by Drizzle migrations.
+- `AUTH_SECRET`: unique high-entropy Auth.js secret. Generate one with `npx auth secret`.
+
+Optional values:
+
+- `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` enable GitHub sign-in. Set the OAuth callback to `http://localhost:3000/api/auth/callback/github`.
+- Set `AUTH_TRUST_HOST=true` only when self-hosting behind a reverse proxy you control and trust. Vercel is detected automatically.
+
+Run migrations and start the app:
+
+```bash
+npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000. The public demo works without credentials.
+Open http://localhost:3000. The first account claims the existing legacy data workspace only if it has no members, preserving pre-existing imports. Later accounts get separate workspaces.
 
-### Optional GitHub sign-in
-
-1. Copy `.env.example` to `.env.local`.
-2. Create a GitHub OAuth App and set its callback URL to `http://localhost:3000/api/auth/callback/github`.
-3. Set `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, and `AUTH_SECRET` in `.env.local`. Generate the Auth.js secret with `npx auth secret`.
-
-For production, register the callback `https://<your-domain>/api/auth/callback/github` and set the same variables in the hosting provider’s environment settings. Keep the OAuth client secret and Auth.js secret server-side. Sign-in is optional and does not change the public demo data.
-
-The app sends browser security headers to disable framing and MIME sniffing, limit referrer detail, and disable unused camera, microphone, and geolocation APIs. Production responses also include HTTP Strict Transport Security; serve the site over HTTPS before enabling production auth credentials.
-
-## Build and deploy
-
-Use the committed lockfile for repeatable installs. To validate and run a production build locally:
+## Checks
 
 ```bash
-npm ci
 npm run lint
 npm run typecheck
-npm run test
+npm test
 npm run build
-npm run start
 ```
 
-The test command uses Node's built-in test runner and TypeScript to check the generated records, telemetry comparison thresholds, overview and service summaries, deployment filters/sorting, and regression queue links. It does not require a browser, database, or additional test package.
+## Deployment
 
-The app can be deployed to Vercel with the repository’s default Next.js build settings. No database, API credentials, background worker, or other infrastructure is required. Set the optional `AUTH_*` variables only if GitHub sign-in is wanted.
+Deploy with the standard Next.js settings for Vercel or another Node-compatible host. Configure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `AUTH_SECRET` in the host's encrypted environment settings. Apply migrations to the intended database branch with `npm run db:migrate` before serving the updated app. Keep secrets out of source control. Set the GitHub callback URL to `https://<your-domain>/api/auth/callback/github` if enabling GitHub sign-in.
 
-## Scope and limitations
+## Current scope
 
-- Deployment and pull request metadata are generated examples, not fetched from GitHub.
-- Telemetry is simulated, not fetched from Datadog or another monitoring service.
-- There is no persistent workspace, webhook ingestion, alert delivery, team management, or role-based access control.
-- GitHub OAuth verifies identity only; repository access and installation flows are not implemented.
-- Regression thresholds are intentionally simple and exist to demonstrate the investigation path, not production detection quality.
+Heatrace provides password and optional GitHub authentication, workspace membership and switching, CSV-based usage imports, import history, filters, and analytics. Workspace invitations, direct provider ingestion, scheduled synchronization, budgets, and alerts are not implemented. The legacy deployment demo is separate and uses simulated data.

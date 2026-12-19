@@ -8,9 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --project tsconfig.test.json && node --test .test-dist/tests/deployment-workflow.test.js"
+    "test": "tsc --project tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.2",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.2.8",
@@ -21,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "^4",

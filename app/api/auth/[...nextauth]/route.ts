@@ -1,10 +1,6 @@
 import { handlers } from "@/auth";
 
-const oauthConfigured = Boolean(
-  process.env.AUTH_SECRET &&
-    process.env.AUTH_GITHUB_ID &&
-    process.env.AUTH_GITHUB_SECRET,
-);
+const authConfigured = Boolean(process.env.AUTH_SECRET);
 
 function oauthUnavailable() {
   return Response.json(
@@ -13,5 +9,5 @@ function oauthUnavailable() {
   );
 }
 
-export const GET = oauthConfigured ? handlers.GET : oauthUnavailable;
-export const POST = oauthConfigured ? handlers.POST : oauthUnavailable;
+export const GET = authConfigured ? handlers.GET : oauthUnavailable;
+export const POST = authConfigured ? handlers.POST : oauthUnavailable;

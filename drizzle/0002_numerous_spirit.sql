@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "workspace_one_owner_uidx" ON "workspace_members" USING btree ("workspace_id") WHERE "workspace_members"."role" = 'owner';

@@ -4,8 +4,8 @@ import Navigation from "@/components/Navigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Heatrace — Deployment Intelligence",
-  description: "Connect GitHub deployments with Datadog telemetry to detect production regressions.",
+  title: "Heatrace — AI Usage Analytics",
+  description: "Analyze organizational AI usage, token consumption, reported spend, and adoption from workspace data.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

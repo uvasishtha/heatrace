@@ -1,0 +1,51 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+export default function UsageImportForm() {
+  const router = useRouter();
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit() {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) { setMessage("CSV must be 5 MB or smaller."); return; }
+    setBusy(true);
+    setMessage("");
+    try {
+      const body = new FormData();
+      body.set("file", file);
+      const response = await fetch("/api/usage/imports", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Import failed");
+      setMessage(`Stored ${result.accepted} events; skipped ${result.duplicates} duplicates and rejected ${result.issues.length} invalid rows.`);
+      if (result.from && result.to) {
+        const query = new URLSearchParams({ from: result.from, to: result.to });
+        router.push(`/?${query}`);
+      } else {
+        window.location.reload();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Import failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <section className="mt-6 border border-line bg-char p-5">
+    <h2 className="font-serif text-2xl italic">Upload usage CSV</h2>
+    <p className="mt-2 text-xs text-ash-dim">Required: timestamp, provider, model, prompt_tokens, completion_tokens, cost. Optional: user_id, team, total_tokens. Timestamps must include a timezone; token fields are whole numbers; cost supports up to six decimal places.</p>
+    <p className="mt-2 text-xs text-ash-dim">Need a starting file? <a href="/examples/heatrace-synthetic-usage.csv" download className="text-ember hover:text-bone">Download the synthetic sample CSV</a>. It is clearly synthetic. Upload it to a separate workspace so it stays separate from your organization’s imports.</p>
+    <input className="mt-4 block max-w-full text-sm text-ash" type="file" accept=".csv,text/csv" onChange={async (event) => {
+      const selected = event.target.files?.[0] ?? null;
+      setFile(selected);
+      setPreview(selected ? (await selected.text()).split(/\r?\n/).slice(0, 4).join("\n") : "");
+      setMessage(selected && selected.size > MAX_FILE_BYTES ? "CSV must be 5 MB or smaller." : "");
+    }} />
+    {preview && <pre className="mt-4 max-h-32 overflow-auto border border-line bg-void p-3 text-xs text-ash">{preview}</pre>}
+    <button type="button" onClick={submit} disabled={!file || busy || file.size > MAX_FILE_BYTES} className="mt-4 border border-ember bg-ember px-4 py-2 text-sm text-void disabled:opacity-50">{busy ? "Importing…" : "Import records"}</button>
+    {message && <p role="status" className="mt-3 text-sm text-ash">{message}</p>}
+  </section>;
+}
