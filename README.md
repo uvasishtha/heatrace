@@ -7,7 +7,7 @@ Heatrace is an AI usage analytics app for importing normalized CSV usage events 
 ## Product workflow
 
 1. Create an account or sign in with email and password. GitHub sign-in is optional.
-2. Choose a workspace. Each account starts with a private workspace; workspace membership controls access to imports and events.
+2. Open the private workspace created for the account. Every new account receives a new workspace; existing unclaimed workspaces and their data remain untouched. Membership checks control access to imports and events, and the workspace cookie is only a selection preference.
 3. Import a CSV using the documented columns below, or download the included synthetic example.
 4. Review totals and daily trends, then filter by date, team, provider, or model.
 5. Review import history, including accepted, duplicate, rejected, and synthetic-event counts.
@@ -29,11 +29,11 @@ Download the sample at [`public/examples/heatrace-synthetic-usage.csv`](public/e
 
 ## Screenshots
 
-The screenshots below show the separate deployment demo, not the AI usage analytics screens. They use simulated records and telemetry.
+These screenshots show the working AI usage analytics app after importing the included, clearly labeled synthetic CSV. The values are generated sample data, not customer activity.
 
-![Legacy deployment demo overview](public/screenshots/overview.png)
+![Heatrace workspace usage overview with database-backed metrics and filters](public/screenshots/usage-overview.png)
 
-![Legacy deployment investigation with simulated telemetry](public/screenshots/deployment-investigation.png)
+![Heatrace CSV import screen and persisted import history](public/screenshots/usage-imports.png)
 
 ## Architecture
 
@@ -90,7 +90,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000. The first account claims the existing legacy data workspace only if it has no members, preserving pre-existing imports. Later accounts get separate workspaces.
+Open http://localhost:3000. Each account receives a new private workspace. Existing workspaces and their imports remain unchanged.
 
 ## Checks
 
