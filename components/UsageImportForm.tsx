@@ -21,13 +21,13 @@ export default function UsageImportForm() {
       const response = await fetch("/api/usage/imports", { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Import failed");
-      setMessage(`Stored ${result.accepted} events; skipped ${result.duplicates} duplicates and rejected ${result.issues.length} invalid rows.`);
-      if (result.from && result.to) {
-        const query = new URLSearchParams({ from: result.from, to: result.to });
-        router.push(`/?${query}`);
-      } else {
-        window.location.reload();
-      }
+      const issueSummary = result.issues
+        .slice(0, 3)
+        .map((issue: { row: number; message: string }) => `Row ${issue.row}: ${issue.message}`)
+        .join("; ");
+      const moreIssues = result.issues.length > 3 ? `; and ${result.issues.length - 3} more` : "";
+      setMessage(`Stored ${result.accepted} events; skipped ${result.duplicates} duplicates and rejected ${result.issues.length} invalid rows.${issueSummary ? ` ${issueSummary}${moreIssues}` : ""}`);
+      router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Import failed");
     } finally {

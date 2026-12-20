@@ -2,39 +2,25 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/app/lib/db";
 import { users, workspaces, workspaceMembers } from "@/app/lib/db/schema";
+import { createInitialWorkspace } from "@/app/lib/workspace-provisioning";
 
-export const LEGACY_DATA_WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
-
-/** Create an account and its initial membership atomically.
- * The first account claims the pre-existing data workspace; later accounts
- * receive a personal workspace and cannot see another account's imports.
- */
+/** Create an account and a fresh, private initial workspace atomically. */
 export async function createUserWithWorkspace(name: string, email: string, passwordHash: string) {
   const userId = randomUUID();
-  const personalWorkspaceId = randomUUID();
-  const personalWorkspaceName = `${name}'s workspace`;
+  const workspace = createInitialWorkspace(userId, name);
   const statements = [
     db.insert(users).values({ id: userId, name, email, passwordHash }).onConflictDoNothing().returning({ id: users.id }),
     db.execute(sql`
-      INSERT INTO ${workspaceMembers} (workspace_id, user_id, role)
-      SELECT ${LEGACY_DATA_WORKSPACE_ID}::uuid, ${userId}::uuid, 'owner'::workspace_role
-      WHERE EXISTS (SELECT 1 FROM ${users} WHERE ${users.id} = ${userId}::uuid)
-        AND EXISTS (SELECT 1 FROM ${workspaces} WHERE ${workspaces.id} = ${LEGACY_DATA_WORKSPACE_ID}::uuid)
-        AND NOT EXISTS (SELECT 1 FROM ${workspaceMembers} WHERE ${workspaceMembers.workspaceId} = ${LEGACY_DATA_WORKSPACE_ID}::uuid)
-      ON CONFLICT DO NOTHING
-    `),
-    db.execute(sql`
       INSERT INTO ${workspaces} (id, name)
-      SELECT ${personalWorkspaceId}::uuid, ${personalWorkspaceName}
+      SELECT ${workspace.id}::uuid, ${workspace.name}
       WHERE EXISTS (SELECT 1 FROM ${users} WHERE ${users.id} = ${userId}::uuid)
-        AND NOT EXISTS (SELECT 1 FROM ${workspaceMembers} WHERE ${workspaceMembers.userId} = ${userId}::uuid)
       ON CONFLICT (id) DO NOTHING
     `),
     db.execute(sql`
       INSERT INTO ${workspaceMembers} (workspace_id, user_id, role)
-      SELECT ${personalWorkspaceId}::uuid, ${userId}::uuid, 'owner'::workspace_role
+      SELECT ${workspace.id}::uuid, ${workspace.userId}::uuid, ${workspace.role}::workspace_role
       WHERE EXISTS (SELECT 1 FROM ${users} WHERE ${users.id} = ${userId}::uuid)
-        AND EXISTS (SELECT 1 FROM ${workspaces} WHERE ${workspaces.id} = ${personalWorkspaceId}::uuid)
+        AND EXISTS (SELECT 1 FROM ${workspaces} WHERE ${workspaces.id} = ${workspace.id}::uuid)
       ON CONFLICT DO NOTHING
     `),
   ] as const;
@@ -45,11 +31,11 @@ export async function createUserWithWorkspace(name: string, email: string, passw
 }
 
 export async function createPersonalWorkspace(userId: string, name: string) {
-  const workspaceId = randomUUID();
+  const workspace = createInitialWorkspace(userId, name);
   const statements = [
-    db.insert(workspaces).values({ id: workspaceId, name }),
-    db.insert(workspaceMembers).values({ workspaceId, userId, role: "owner" }),
+    db.insert(workspaces).values({ id: workspace.id, name: workspace.name }),
+    db.insert(workspaceMembers).values({ workspaceId: workspace.id, userId: workspace.userId, role: workspace.role }),
   ] as const;
   await db.batch(statements);
-  return workspaceId;
+  return workspace.id;
 }

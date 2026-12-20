@@ -18,6 +18,7 @@
     "app/lib/usage-csv.ts",
     "app/lib/usage-filter.ts",
     "app/lib/password.ts",
-    "app/lib/workspace-selection.ts"
+    "app/lib/workspace-selection.ts",
+    "app/lib/workspace-provisioning.ts"
   ]
 }
