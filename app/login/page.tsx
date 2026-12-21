@@ -23,10 +23,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           <div className="w-fit border border-line bg-void p-4">
             <p className="eyebrow">Illustrative activity</p>
-            <div className="mt-3 grid grid-cols-7 gap-1" role="img" aria-label="Static illustration of a weekly activity heatmap">
-              {heatLevels.map((level, index) => <span key={index} className={`h-3 w-3 sm:h-4 sm:w-4 ${heatColors[level]}`} />)}
+            <div className="mt-3 grid grid-cols-7 gap-1" role="img" aria-label="Illustrative weekly activity heatmap">
+              {heatLevels.map((level, index) => (
+                <span
+                  key={index}
+                  className={`h-3 w-3 sm:h-4 sm:w-4 rounded ${heatColors[level]} transition-colors hover:bg-spark hover:scale-110 cursor-default`}
+                  title={`Day ${index + 1} activity level ${level}`}
+                />
+              ))}
             </div>
-            <p className="mt-3 text-[10px] text-ash-dim">Static illustration · not account data</p>
           </div>
         </div>
       </header>
