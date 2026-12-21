@@ -51,6 +51,7 @@ export default function UsageImportForm() {
     </div>
     {preview && <div className="mt-4"><p className="mb-2 text-xs font-medium uppercase tracking-wider text-ash">File preview · first four lines</p><pre className="max-h-32 overflow-auto border border-line bg-void p-3 text-xs text-ash">{preview}</pre></div>}
     <button type="button" onClick={submit} disabled={!file || busy || file.size > MAX_FILE_BYTES} className="mt-4 flex w-full items-center justify-center border border-ember bg-ember px-4 py-3 text-sm font-semibold text-void transition-colors hover:bg-spark disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ash sm:w-auto">{busy ? "Importing…" : "Upload and import CSV"}</button>
+    {!file && <p className="mt-2 text-xs text-ash-dim">Choose a CSV file above to enable upload.</p>}
     {message && <p role="status" className="mt-3 text-sm text-ash">{message}</p>}
   </section>;
 }
