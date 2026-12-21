@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 export default function UsageImportForm() {
   const router = useRouter();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
@@ -41,13 +42,13 @@ export default function UsageImportForm() {
     <div className="mt-5 border border-line-bright bg-void p-4">
       <label htmlFor="usage-csv-file" className="block text-sm font-medium text-bone">Choose a CSV file</label>
       <p className="mt-1 text-xs text-ash-dim">CSV files up to 5 MB</p>
-      <input id="usage-csv-file" className="mt-3 block w-full cursor-pointer border border-line bg-char text-sm text-bone file:mr-4 file:cursor-pointer file:border-0 file:bg-spark file:px-4 file:py-3 file:text-sm file:font-semibold file:text-void hover:file:bg-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spark" type="file" accept=".csv,text/csv" onChange={async (event) => {
+      <input ref={fileInput} id="usage-csv-file" className="mt-3 block w-full cursor-pointer border border-line bg-char text-sm text-bone file:mr-4 file:cursor-pointer file:border-0 file:bg-spark file:px-4 file:py-3 file:text-sm file:font-semibold file:text-void hover:file:bg-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spark" type="file" accept=".csv,text/csv" onChange={async (event) => {
         const selected = event.target.files?.[0] ?? null;
         setFile(selected);
         setPreview(selected ? (await selected.text()).split(/\r?\n/).slice(0, 4).join("\n") : "");
         setMessage(selected && selected.size > MAX_FILE_BYTES ? "CSV must be 5 MB or smaller." : "");
       }} />
-      {file && <p className="mt-3 break-all text-sm text-spark">Selected: {file.name} <span className="text-ash">({(file.size / (1024 * 1024)).toFixed(2)} MB)</span></p>}
+      {file && <div className="mt-3 flex flex-wrap items-center gap-3"><p className="break-all text-sm text-spark">Selected: {file.name} <span className="text-ash">({(file.size / (1024 * 1024)).toFixed(2)} MB)</span></p><button type="button" onClick={() => { setFile(null); setPreview(""); setMessage(""); if (fileInput.current) fileInput.current.value = ""; }} className="shrink-0 text-xs text-ash underline decoration-line underline-offset-4 hover:text-bone">Remove file</button></div>}
     </div>
     {preview && <div className="mt-4"><p className="mb-2 text-xs font-medium uppercase tracking-wider text-ash">File preview · first four lines</p><pre className="max-h-32 overflow-auto border border-line bg-void p-3 text-xs text-ash">{preview}</pre></div>}
     <button type="button" onClick={submit} disabled={!file || busy || file.size > MAX_FILE_BYTES} className="mt-4 flex w-full items-center justify-center border border-ember bg-ember px-4 py-3 text-sm font-semibold text-void transition-colors hover:bg-spark disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ash sm:w-auto">{busy ? "Importing…" : "Upload and import CSV"}</button>
