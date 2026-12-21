@@ -47,6 +47,7 @@ export default function UsageImportForm() {
         setPreview(selected ? (await selected.text()).split(/\r?\n/).slice(0, 4).join("\n") : "");
         setMessage(selected && selected.size > MAX_FILE_BYTES ? "CSV must be 5 MB or smaller." : "");
       }} />
+      {file && <p className="mt-3 break-all text-sm text-spark">Selected: {file.name}</p>}
     </div>
     {preview && <pre className="mt-4 max-h-32 overflow-auto border border-line bg-void p-3 text-xs text-ash">{preview}</pre>}
     <button type="button" onClick={submit} disabled={!file || busy || file.size > MAX_FILE_BYTES} className="mt-4 border border-ember bg-ember px-4 py-2 text-sm text-void disabled:opacity-50">{busy ? "Importing…" : "Import records"}</button>
