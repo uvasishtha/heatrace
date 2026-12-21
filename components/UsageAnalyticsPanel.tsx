@@ -13,11 +13,11 @@ export default function UsageAnalyticsPanel({ data, filters }: { data: UsageAnal
   return <section className="mt-6 border border-line bg-char-2 p-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <div className="flex items-center gap-2"><p className="eyebrow">Workspace data</p><span className="border border-spark/30 bg-spark/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-spark">From Neon</span></div>
+        <div className="flex items-center gap-2"><p className="eyebrow">Private workspace</p><span className="border border-spark/30 bg-spark/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-spark">Your data</span></div>
         <h2 className="mt-1 font-serif text-3xl italic text-bone">AI usage overview</h2>
         <p className="mt-1 text-xs text-ash-dim">Imported events · {filters.from} through {filters.to} (UTC)</p>
       </div>
-      <Link href="/usage/imports" className="text-xs text-ember hover:text-bone">Manage imports →</Link>
+      <Link href="/usage/imports" className="border border-ember bg-ember px-4 py-2.5 text-sm font-medium text-void transition-colors hover:bg-spark">Import CSV</Link>
     </div>
     <form action="/" className="mt-5 flex flex-wrap items-end gap-3 border-y border-line py-4 text-xs">
       <label className="text-ash-dim">From<input name="from" type="date" defaultValue={filters.from} className="mt-1 block border border-line bg-void px-2 py-1.5 text-bone" /></label>
@@ -28,10 +28,11 @@ export default function UsageAnalyticsPanel({ data, filters }: { data: UsageAnal
       <button className="border border-ember bg-ember px-3 py-2 font-medium text-void">Apply filters</button>
       <Link href="/" className="px-2 py-2 text-ash hover:text-bone">Reset</Link>
     </form>
-    {data.events === 0 ? <div className="mt-6 border border-dashed border-line p-8 text-center">
-      <p className="font-serif text-xl italic text-bone">No usage in this range</p>
-      <p className="mt-2 text-sm text-ash-dim">Upload a usage export or widen the date range to see activity.</p>
-      <Link href="/usage/imports" className="mt-4 inline-block border border-ember px-4 py-2 text-sm text-ember hover:bg-ember/10">Import usage data →</Link>
+    {data.events === 0 ? <div className="mt-6 border border-dashed border-line bg-char p-6 sm:p-8">
+      <p className="eyebrow">No matching activity</p>
+      <h3 className="mt-2 font-serif text-2xl italic text-bone">Bring your usage into this workspace</h3>
+      <p className="mt-2 max-w-xl text-sm leading-6 text-ash-dim">Import a CSV to see its reported spend, tokens, and provider, model, and team breakdowns here. If you already imported data, widen the date range or reset the filters.</p>
+      <Link href="/usage/imports" className="mt-5 inline-flex border border-ember bg-ember px-4 py-3 text-sm font-medium text-void transition-colors hover:bg-spark">Choose a CSV to import</Link>
     </div> : <>
       {data.syntheticEvents > 0 && <p role="status" className="mt-5 border border-ember/40 bg-ember/5 p-3 text-xs text-ember">{data.syntheticEvents.toLocaleString()} synthetic sample events are included in this workspace and date range. These rows are not organization activity.</p>}
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

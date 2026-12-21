@@ -11,7 +11,6 @@ export default function UsageImportForm() {
   const [preview, setPreview] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
   async function selectFile(selected: File | null) {
     if (selected && !selected.name.toLowerCase().endsWith(".csv")) {
       setFile(null);
@@ -51,7 +50,7 @@ export default function UsageImportForm() {
     <h2 className="font-serif text-2xl italic">Upload usage CSV</h2>
     <p className="mt-2 text-xs text-ash-dim">Required: timestamp, provider, model, prompt_tokens, completion_tokens, cost. Optional: user_id, team, total_tokens. Timestamps must include a timezone; token fields are whole numbers; cost supports up to six decimal places.</p>
     <p className="mt-2 text-xs text-ash-dim">Need a starting file? <a href="/examples/heatrace-synthetic-usage.csv" download className="text-ember hover:text-bone">Download the synthetic sample CSV</a>. It is clearly synthetic. Upload it to a separate workspace so it stays separate from your organization’s imports.</p>
-    <div onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={(event) => { event.preventDefault(); setDragging(false); void selectFile(event.dataTransfer.files[0] ?? null); }} className={`mt-5 border bg-void p-4 ${dragging ? "border-spark" : "border-line-bright"}`}>
+    <div className="mt-5 border border-line-bright bg-void p-4">
       <label htmlFor="usage-csv-file" className="block text-sm font-medium text-bone">Choose a CSV file</label>
       <p className="mt-1 text-xs text-ash-dim">CSV files up to 5 MB</p>
       <input ref={fileInput} id="usage-csv-file" className="mt-3 block w-full cursor-pointer border border-line bg-char text-sm text-bone file:mr-4 file:cursor-pointer file:border-0 file:bg-spark file:px-4 file:py-3 file:text-sm file:font-semibold file:text-void hover:file:bg-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spark" type="file" accept=".csv,text/csv" onChange={(event) => { void selectFile(event.target.files?.[0] ?? null); }} />

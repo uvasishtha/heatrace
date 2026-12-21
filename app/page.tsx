@@ -28,7 +28,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {usageError
         ? <section role="alert" className="mt-6 border border-crimson/30 bg-char-2 p-6"><p className="eyebrow">Workspace analytics</p><h2 className="mt-1 font-serif text-2xl italic text-bone">Usage analytics unavailable</h2><p className="mt-2 text-sm text-ash">Stored usage data could not be loaded. Check the database configuration and migrations, then retry from <Link href="/usage/imports" className="text-ember hover:text-bone">Usage imports</Link>.</p></section>
         : usage && <UsageAnalyticsPanel data={usage} filters={filters} />}
-      <p className="mt-8 border-t border-line pt-4 text-xs text-ash-dim">Have a CSV export? <Link href="/usage/imports" className="text-ember hover:text-bone">Import usage events</Link>. Deployment monitoring remains available as a separate demo.</p>
+      <p className="mt-8 border-t border-line pt-4 text-xs text-ash-dim">This overview uses only the selected private workspace. The <Link href="/deployments" className="text-ember hover:text-bone">Deployment demo</Link> is separate and uses simulated data.</p>
     </div>
   </main>;
 }

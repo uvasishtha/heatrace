@@ -1,10 +1,27 @@
 # Heatrace
 
-Heatrace is an AI usage analytics app for importing normalized CSV usage events and exploring reported spend, tokens, activity, and provider/model/team breakdowns. It is built for product teams who need a small, auditable view of usage data without connecting a model provider account.
+Heatrace is an engineering intelligence platform designed to make infrastructure usage, AI spending, and deployment health easier to understand. Today it provides CSV-powered AI usage analytics, with an interactive deployment monitoring environment that illustrates its broader observability vision.
 
-**Live app:** https://heatrace.vercel.app/ (deployment status may differ from this branch)
+**Live app:** https://heatrace.vercel.app/
 
-## Product workflow
+## Product vision
+
+Heatrace is evolving toward a unified view of AI usage, infrastructure costs, and deployment health. The current MVP is useful on its own: teams can import AI usage records and explore what those records report. The deployment environment is a separate demo and uses simulated data.
+
+### Current capabilities
+
+- **AI usage analytics:** Import usage data from CSV and review reported spend, token counts, provider and model breakdowns, team labels, and daily activity.
+- **Deployment monitoring demo:** Explore simulated deployment activity, service telemetry, and regression signals in a separate environment.
+
+### Future direction
+
+- Connect deployment monitoring to real deployment providers.
+- Bring AI usage and deployment health together in a workspace.
+- Explore relationships between infrastructure changes, service reliability, and AI usage costs.
+
+The long-term goal is to help engineering teams see how infrastructure decisions affect cost, usage, and reliability. Deployment monitoring currently uses simulated data and is not connected to live production infrastructure.
+
+## Using the current MVP
 
 1. Create an account or sign in with email and password. GitHub sign-in is optional.
 2. Open the private workspace created for the account. Every new account receives a new workspace; existing unclaimed workspaces and their data remain untouched. Membership checks control access to imports and events, and the workspace cookie is only a selection preference.
@@ -12,7 +29,7 @@ Heatrace is an AI usage analytics app for importing normalized CSV usage events 
 4. Review totals and daily trends, then filter by date, team, provider, or model.
 5. Review import history, including accepted, duplicate, rejected, and synthetic-event counts.
 
-The included example is generated and clearly labeled synthetic. It contains no customer or provider data. Deployment investigation screens remain available as a separate legacy demo and use simulated deployment/telemetry records.
+The included example is generated and clearly labeled synthetic. It contains no customer or provider data. The Deployment demo uses separate simulated deployment and telemetry records.
 
 ## CSV format
 
@@ -37,15 +54,13 @@ These screenshots show the working AI usage analytics app after importing the in
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  B[Browser] --> N[Next.js App Router]
-  N --> A[Auth.js credentials or optional GitHub]
-  N --> W[Workspace membership check]
-  W --> P[CSV validation and normalization]
-  P --> D[Neon Postgres]
-  D --> Q[Workspace-scoped analytics queries]
-  Q --> N
+```text
+Account
+  └─ Private workspace
+       └─ CSV import ──> Neon Postgres ──> Usage overview
+
+Deployment demo ──> Simulated deployment and telemetry records
+                    (separate from workspace data)
 ```
 
 - Next.js 16 App Router and React 19 render server-side pages and authenticated API routes.
@@ -61,7 +76,7 @@ flowchart LR
 - **Active users** counts distinct non-empty `user_id` values in the selected period. It is a data-derived count, not a count of provisioned accounts.
 - Trends group event timestamps by UTC day. The previous-period active-user comparison uses a window of the same length immediately before the selected range.
 - Aggregates depend on the completeness and consistency of uploaded data. Heatrace currently has no direct provider integrations, streaming ingestion, invitations, or alerting.
-- The deployment demo uses generated examples and simple percentage-change signals; it is not connected to repositories or observability providers.
+- The Deployment demo uses simulated deployment and telemetry records. It is separate from private workspace data and is not connected to repositories or observability providers.
 
 ## Local setup
 
@@ -105,6 +120,3 @@ npm run build
 
 Deploy with the standard Next.js settings for Vercel or another Node-compatible host. Configure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `AUTH_SECRET` in the host's encrypted environment settings. Apply migrations to the intended database branch with `npm run db:migrate` before serving the updated app. Keep secrets out of source control. Set the GitHub callback URL to `https://<your-domain>/api/auth/callback/github` if enabling GitHub sign-in.
 
-## Current scope
-
-Heatrace provides password and optional GitHub authentication, workspace membership and switching, CSV-based usage imports, import history, filters, and analytics. Workspace invitations, direct provider ingestion, scheduled synchronization, budgets, and alerts are not implemented. The legacy deployment demo is separate and uses simulated data.

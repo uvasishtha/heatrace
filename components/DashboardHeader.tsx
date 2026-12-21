@@ -6,7 +6,7 @@ export default function DashboardHeader() {
         Heatrace<span className="text-spark">.</span>
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-ash">
-        Understand how your organization uses AI tools, consumes tokens, and reports spend.
+        Review usage, tokens, and reported spend from the data in your workspace.
       </p>
     </header>
   );
